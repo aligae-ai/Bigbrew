@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1>Suppliers</h1>
+<div class="panel">{% if g.user.role=='admin' %}<p style="margin-bottom:12px"><a class="btn gold" href="{{ url_for('supplier_form') }}">+ New supplier</a></p>{% endif %}
+<div class="scroll"><table><tr><th>Name</th><th>Contact</th><th>Notes</th><th>Status</th><th></th></tr>
+{% for s in rows %}<tr style="{{ 'opacity:.55' if not s.is_active }}"><td>{{ s.name }}</td><td>{{ s.business_contact }}</td><td>{{ s.notes }}</td><td>{{ 'Active' if s.is_active else 'Inactive' }}</td>
+<td>{% if g.user.role=='admin' %}<a class="btn sm line" href="{{ url_for('supplier_form', sid=s.supplier_id) }}">Edit</a>
+<form class="inline" method="post" action="{{ url_for('supplier_toggle', sid=s.supplier_id) }}">{{ csrf() }}<button class="btn sm line">{{ 'Deactivate' if s.is_active else 'Activate' }}</button></form>{% endif %}</td></tr>{% endfor %}</table></div></div>{% endblock %}

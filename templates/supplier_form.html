@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ 'Edit supplier' if s else 'New supplier' }}</h1>
+<div class="panel"><form method="post">{{ csrf() }}
+<label>Name</label><input name="name" required value="{{ s.name if s else '' }}">
+<label style="margin-top:12px">Business contact</label><input name="business_contact" required value="{{ s.business_contact if s else '' }}">
+<label style="margin-top:12px">Notes</label><textarea name="notes" rows="3">{{ s.notes if s else '' }}</textarea>
+<p style="margin-top:16px"><button class="btn gold">Save</button> <a class="btn line" href="{{ url_for('suppliers') }}">Cancel</a></p></form></div>{% endblock %}

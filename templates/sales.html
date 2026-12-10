@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<h1>Sales</h1>
+<div class="panel"><form class="filters">
+<div><label>From</label><input type="date" name="from" value="{{ d1 }}"></div>
+<div><label>To</label><input type="date" name="to" value="{{ d2 }}"></div>
+<div><label>Status</label><select name="status"><option value="">All</option>{% for s in ['COMPLETED','VOID'] %}<option {{ 'selected' if st==s }}>{{ s }}</option>{% endfor %}</select></div>
+<button class="btn">Filter</button></form>
+<p style="margin-bottom:10px">Total (completed): <b>{{ total|peso }}</b> · {{ rows|length }} transactions</p>
+<div class="scroll"><table><tr><th>#</th><th>Date</th><th>Cashier</th><th class="num">Items</th><th class="num">Total</th><th>Status</th><th></th></tr>
+{% for s in rows %}<tr><td><a href="{{ url_for('sale_detail', sale_id=s.sale_id) }}">#{{ s.sale_id }}</a></td><td>{{ s.sale_datetime }}</td><td>{{ s.full_name.split(' (')[0] }}</td><td class="num">{{ s['item_count'] }}</td><td class="num">{{ s.total_amount|peso }}</td><td><span class="tag {{ 'ok' if s.status=='COMPLETED' else 'off' }}">{{ s.status }}</span></td><td><a class="btn sm line" href="{{ url_for('receipt', sale_id=s.sale_id) }}" target="_blank">Receipt</a></td></tr>
+{% else %}<tr><td colspan="7" class="muted">No results found.</td></tr>{% endfor %}</table></div></div>{% endblock %}

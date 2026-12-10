@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt #{{ '%05d'|format(s.sale_id) }} · BigBrew</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#d9d4cc;font-family:'Courier New',Consolas,monospace;color:#111;padding:20px}
+.bar{max-width:320px;margin:0 auto 14px;display:flex;gap:8px;flex-wrap:wrap}
+.bar a,.bar button{font:inherit;font-family:system-ui,sans-serif;font-weight:700;padding:8px 16px;border-radius:999px;border:2px solid #2B2015;background:#2B2015;color:#F6E7CF;cursor:pointer;text-decoration:none}
+.bar a.alt{background:transparent;color:#2B2015}
+.paper{width:320px;margin:0 auto;background:#fff;padding:18px 16px 24px;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.c{text-align:center}
+.logo{width:84px;height:84px;border-radius:50%;display:block;margin:0 auto 6px}
+h1{font-size:1.3rem;letter-spacing:.12em}
+.sub{font-size:.8rem}
+hr{border:0;border-top:1px dashed #111;margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;margin:2px 0}
+.item{margin:6px 0;font-size:.88rem}
+.item .l2{display:flex;justify-content:space-between;padding-left:12px}
+.total{font-size:1.15rem;font-weight:700}
+.void{position:absolute;inset:40% 0 auto;text-align:center;font-size:3rem;font-weight:700;color:rgba(179,56,44,.35);transform:rotate(-18deg);pointer-events:none}
+.cash{margin-top:10px;font-family:system-ui,sans-serif;font-size:.85rem;display:flex;gap:8px;align-items:center}
+.cash input{width:110px;padding:4px 8px;border:2px solid #2B2015;border-radius:8px;font:inherit}
+#cashrows{display:none}
+.thanks{font-size:.85rem;margin-top:12px}
+@page{size:80mm auto;margin:4mm}
+@media print{
+  body{background:#fff;padding:0}
+  .bar,.cash{display:none}
+  .paper{box-shadow:none;width:100%;padding:0}
+}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">Print</button><a class="alt" href="{{ url_for('sale_detail', sale_id=s.sale_id) }}">Back</a><a class="alt" href="{{ url_for('pos') }}">New sale</a></div>
+
+<div class="paper">
+{% if s.status=='VOID' %}<div class="void">VOID</div>{% endif %}
+<img class="logo" src="{{ url_for('static', filename='logo.webp') }}" alt="">
+<div class="c"><h1>BIGBREW</h1><div class="sub">Iced Coffee · Milk Tea · Snacks</div></div>
+<hr>
+<div class="row"><span>Receipt No.</span><span>#{{ '%05d'|format(s.sale_id) }}</span></div>
+<div class="row"><span>Date</span><span>{{ s.sale_datetime }}</span></div>
+<div class="row"><span>Cashier</span><span>{{ s.full_name.split(' (')[0] }}</span></div>
+<hr>
+{% for i in items %}
+<div class="item"><div>{{ i.name }}{% if i.cup_size_at_sale and i.cup_size_at_sale!='N/A' %} ({{ i.cup_size_at_sale }}){% endif %}</div>
+<div class="l2"><span>{{ i.quantity }} x {{ i.unit_price_at_sale|peso }}</span><span>{{ i.line_subtotal|peso }}</span></div></div>
+{% endfor %}
+<hr>
+<div class="row"><span>Items</span><span>{{ items|sum(attribute='quantity') }}</span></div>
+<div class="row total"><span>TOTAL</span><span>{{ s.total_amount|peso }}</span></div>
+<div id="cashrows">
+ <div class="row"><span>Cash</span><span id="cashv"></span></div>
+ <div class="row"><span>Change</span><span id="chg"></span></div>
+</div>
+{% if s.status=='COMPLETED' %}
+<div class="cash"><label for="cash">Cash received:</label><input id="cash" type="number" min="0" step="0.01" placeholder="0.00"></div>
+{% endif %}
+<hr>
+<div class="c thanks">Thank you for your purchase!<br>Please come again.<br><br>*** THIS IS YOUR OFFICIAL RECEIPT ***</div>
+</div>
+
+<script>
+const total={{ s.total_amount|float }}, cash=document.getElementById('cash');
+const fmt=n=>'₱'+n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+if(cash)cash.addEventListener('input',()=>{const v=parseFloat(cash.value)||0,box=document.getElementById('cashrows');
+ if(v>=total&&v>0){box.style.display='block';document.getElementById('cashv').textContent=fmt(v);document.getElementById('chg').textContent=fmt(v-total)}else box.style.display='none'});
+</script>
+</body></html>

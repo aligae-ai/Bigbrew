@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<h1>Inventory</h1>
+<div class="panel"><form class="filters">
+<div><label>Find</label><input name="q" value="{{ text }}" placeholder="Name or code"></div>
+<div><label>Category</label><select name="category"><option value="">All</option>{% for c in CATEGORIES %}<option {{ 'selected' if cat==c }}>{{ c }}</option>{% endfor %}</select></div>
+<div><label>Type</label><select name="type"><option value="">All</option><option value="BEVERAGE" {{ 'selected' if typ=='BEVERAGE' }}>Beverage</option><option value="INGREDIENT" {{ 'selected' if typ=='INGREDIENT' }}>Ingredient / Supply</option></select></div>
+<div style="flex:0"><label><input type="checkbox" name="low" value="1" {{ 'checked' if low_only }} style="width:auto"> Low stock only</label></div>
+<button class="btn">Filter</button>
+{% if g.user.role=='admin' %}<a class="btn gold" href="{{ url_for('product_new') }}">+ New product</a>{% endif %}</form>
+<div class="scroll"><table><tr><th>Code</th><th>Name</th><th>Category</th><th>Type</th><th class="num">Price</th><th class="num">Stock</th><th class="num">Reorder</th><th>Status</th><th></th></tr>
+{% for p in rows %}<tr style="{{ 'opacity:.55' if not p.is_active }}"><td>{{ p.product_code }}</td><td>{{ p.name }}</td><td>{{ p.category }}</td><td>{{ p.item_type.title() }}</td>
+<td class="num">{{ p.unit_price|peso }}</td><td class="num"><span class="tag {{ 'low' if p.quantity_in_stock<=p.reorder_level else 'ok' }}">{{ p.quantity_in_stock }}</span></td><td class="num">{{ p.reorder_level }}</td>
+<td>{{ 'Active' if p.is_active else 'Inactive' }}</td>
+<td>{% if g.user.role=='admin' %}<a class="btn sm line" href="{{ url_for('product_edit', pid=p.product_id) }}">Edit</a>
+<form class="inline" method="post" action="{{ url_for('product_toggle', pid=p.product_id) }}">{{ csrf() }}<button class="btn sm line">{{ 'Deactivate' if p.is_active else 'Activate' }}</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="9" class="muted">No products found.</td></tr>{% endfor %}</table></div></div>{% endblock %}

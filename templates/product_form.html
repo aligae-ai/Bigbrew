@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ 'Edit product' if p and p.product_id is defined else 'New product' }}</h1>
+<div class="panel"><form method="post">{{ csrf() }}<div class="form-grid">
+<div><label>Product code</label><input name="product_code" required value="{{ p.product_code if p else '' }}"></div>
+<div><label>Name</label><input name="name" required value="{{ p.name if p else '' }}"></div>
+<div><label>Category</label><select name="category">{% for c in CATEGORIES %}<option {{ 'selected' if p and p.category==c }}>{{ c }}</option>{% endfor %}</select></div>
+<div><label>Type</label><select name="item_type">{% for t in ['BEVERAGE','INGREDIENT'] %}<option {{ 'selected' if p and p.item_type==t }}>{{ t }}</option>{% endfor %}</select></div>
+<div><label>Cup size</label><select name="cup_size">{% for c in SIZES %}<option {{ 'selected' if p and p.cup_size==c }}>{{ c }}</option>{% endfor %}</select></div>
+<div><label>Unit</label><input name="unit" value="{{ p.unit if p else 'cup' }}"></div>
+<div><label>Price (₱)</label><input name="unit_price" type="number" step="0.01" min="0" required value="{{ p.unit_price if p else '0' }}"></div>
+<div><label>Stock</label><input name="quantity_in_stock" type="number" min="0" required value="{{ p.quantity_in_stock if p else '0' }}"></div>
+<div><label>Reorder level</label><input name="reorder_level" type="number" min="0" required value="{{ p.reorder_level if p else '0' }}"></div>
+</div><p style="margin-top:16px"><button class="btn gold">Save</button> <a class="btn line" href="{{ url_for('products') }}">Cancel</a></p></form></div>
+{% if p and p.product_id is defined and p.item_type=='BEVERAGE' %}
+<div class="panel"><h2>Recipe (for each sale)</h2>
+<table>{% for r in recipe %}<tr><td>{{ r.name }}</td><td class="num">{{ r.quantity_per_sale }} {{ r.unit }}</td><td class="num">
+<form class="inline" method="post" action="{{ url_for('recipe_delete', rid=r.recipe_id) }}">{{ csrf() }}<button class="btn sm red">Remove</button></form></td></tr>
+{% else %}<tr><td class="muted">No ingredients yet.</td></tr>{% endfor %}</table>
+<form method="post" action="{{ url_for('recipe_add', pid=p.product_id) }}" class="filters" style="margin:14px 0 0">{{ csrf() }}
+<div><label>Ingredients</label><select name="ingredient">{% for i in ingredients %}<option value="{{ i.product_id }}">{{ i.name }}</option>{% endfor %}</select></div>
+<div style="flex:0 0 120px"><label>Quantity</label><input name="qty" type="number" min="1" value="1"></div><button class="btn">Add</button></form></div>{% endif %}
+{% endblock %}

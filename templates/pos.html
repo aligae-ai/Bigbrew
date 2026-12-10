@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block content %}
+<h1>New Sales</h1>
+<form method="post" class="pos">{{ csrf() }}
+<div class="panel pos-cats">
+{% for cat in bevs|map(attribute='category')|unique %}<h2>{{ cat }}</h2><div class="items">
+{% for p in bevs if p.category==cat %}<div class="item"><img class="pic" src="{{ url_for('static', filename='menu/' ~ p.product_code[:8] ~ '.jpg') }}" alt="" loading="lazy" onerror="this.remove()">
+<div class="info"><b>{{ p.name }}</b><small>{{ p.unit_price|peso }} · stock {{ p.quantity_in_stock }}</small>
+<input type="number" min="0" value="0" name="qty_{{ p.product_id }}" data-price="{{ p.unit_price }}" aria-label="Quantity of {{ p.name }}"></div></div>{% endfor %}</div>{% endfor %}
+</div>
+<div class="panel cart"><h2>Order</h2><p>Total quantity: <b id="cnt">0</b></p>
+<p style="font-size:1.6rem;font-family:var(--display);margin:8px 0 14px" id="tot">₱0.00</p>
+<button class="btn gold" style="width:100%">Record the sale</button></div>
+</form>
+<script>
+const ins=[...document.querySelectorAll('input[data-price]')];
+function calc(){let t=0,c=0;ins.forEach(i=>{const n=Math.max(0,parseInt(i.value)||0);t+=n*parseFloat(i.dataset.price);c+=n});
+document.getElementById('tot').textContent='₱'+t.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('cnt').textContent=c}
+ins.forEach(i=>i.addEventListener('input',calc));
+</script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<h1>Sale #{{ s.sale_id }}</h1>
+<div class="panel"><p>{{ s.sale_datetime }} · {{ s.full_name }} · <span class="tag {{ 'ok' if s.status=='COMPLETED' else 'off' }}">{{ s.status }}</span></p>
+<div class="scroll"><table style="margin:12px 0"><tr><th>Drinks</th><th>Size</th><th class="num">Price</th><th class="num">Quantity</th><th class="num">Subtotal</th></tr>
+{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.cup_size_at_sale }}</td><td class="num">{{ i.unit_price_at_sale|peso }}</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.line_subtotal|peso }}</td></tr>{% endfor %}
+<tr><th colspan="4" class="num">Total</th><th class="num">{{ s.total_amount|peso }}</th></tr></table></div>
+<a class="btn gold" href="{{ url_for('receipt', sale_id=s.sale_id) }}" target="_blank">Print receipt</a>
+<a class="btn line" href="{{ url_for('sales') }}">Back</a>
+{% if g.user.role=='admin' and s.status=='COMPLETED' %}
+<form class="inline" method="post" action="{{ url_for('void_sale', sale_id=s.sale_id) }}" onsubmit="return confirm('Void this sale and return the stock?')">{{ csrf() }}<button class="btn red">Void the sale</button></form>{% endif %}</div>{% endblock %}

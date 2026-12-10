@@ -1,0 +1,45 @@
+BIGBREW MENU UPDATE
+===================
+Adds the full menu (47 flavors x 2 sizes = 94 drinks):
+  Milk Tea, Iced Coffee, Fruit Tea  -> Medio 16oz P29 / Grande 22oz P39
+  Praf (new category)               -> Medio 16oz P49 / Grande 22oz P59
+
+This folder does NOT contain bigbrew.db, so your data is never overwritten.
+
+STEPS
+1. Close the system (stop "python app.py") if it is running.
+2. Copy ALL files from this folder into your BIGBREW folder (next to bigbrew.db).
+   Click "Yes" / "Replace" when asked about app.py, schema.sql and DATABASE_DESIGN.md.
+3. Open a terminal / command prompt in the BIGBREW folder and run:
+       python migrate_menu.py
+   You should see "Praf category enabled." and "New drinks added: 84".
+   A backup is created automatically: bigbrew.db.bak-<date-time>
+4. Start the system again:
+       python app.py
+5. Open New Sales (POS). All flavors should appear, grouped as
+   Milk Tea, Iced Coffee, Fruit Tea, Praf.
+
+NOTES
+- Running migrate_menu.py again is safe; it will not create duplicates.
+- Old demo drinks that match the menu were renamed and kept (sales history is safe):
+    Iced Spanish Latte -> Kape Spanish
+    Iced Caramel Macchiato -> Kape Macch
+    Dark Choco Overload -> Dark Choco Milk Tea
+- Old demo drinks not on the menu (Belgian Chocolate, Hot Matcha Espresso,
+  Cream Cheese Oreo Craze) are hidden, not deleted.
+- New drinks start with stock 30 and reorder level 10. Change these in Products.
+- Each new drink has a recipe: 1 cup + 1 base ingredient (2 for Grande).
+  Edit it in Products if your real usage is different.
+
+IF YOU ALREADY CHANGED app.py
+Do not replace it. Instead make these two edits and still run migrate_menu.py:
+ a) In CATEGORIES, add "Praf" (for example after "Fruit Tea").
+ b) In the pos() function, replace the ORDER BY of the beverages query with:
+      ORDER BY CASE category WHEN 'Milk Tea' THEN 1 WHEN 'Iced Coffee' THEN 2
+      WHEN 'Fruit Tea' THEN 3 WHEN 'Praf' THEN 4 ELSE 5 END,
+      SUBSTR(product_code, 1, 8), unit_price
+
+TO UNDO
+Stop the system, delete bigbrew.db, and rename the backup
+(bigbrew.db.bak-...) back to bigbrew.db.
+(Only use the backup if you have not recorded new sales you want to keep.)

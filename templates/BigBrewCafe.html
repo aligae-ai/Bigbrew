@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+ <div class="panel stat"><strong>{{ today_stats.t|peso }}</strong>Today's sales ({{ today_stats.n }})</div>
+ <div class="panel stat"><strong>{{ stats.t|peso }}</strong>Total sales ({{ stats.n }} transactions)</div>
+ <div class="panel stat"><strong>{{ low|length }}</strong>Items with low stock</div>
+</div>
+<div class="grid">
+ <div class="panel"><h2>Sales for the last 7 days</h2>
+  <div class="bars">{% for d,t in chart %}<div title="{{ t|peso }}"><i style="height:{{ (t/max_day*110)|int }}px"></i>{{ d }}</div>{% endfor %}</div></div>
+ <div class="panel"><h2>Top Selling Items</h2>
+  <table>{% for t in top %}<tr><td>{{ t.name }}</td><td class="num">{{ t.qty }} pcs</td><td class="num">{{ t.amt|peso }}</td></tr>{% else %}<tr><td class="muted">No sales yet.</td></tr>{% endfor %}</table></div>
+</div>
+<div class="panel"><h2>Items Needing Restock</h2><div class="scroll"><table>
+<tr><th>Item</th><th>Type</th><th class="num">Stock</th><th class="num">Reorder level</th></tr>
+{% for p in low %}<tr><td>{{ p.name }}</td><td>{{ p.item_type.title() }}</td><td class="num"><span class="tag low">{{ p.quantity_in_stock }}</span></td><td class="num">{{ p.reorder_level }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">All items have sufficient stock.</td></tr>{% endfor %}</table></div>
+<p style="margin-top:12px"><a class="btn gold" href="{{ url_for('restocks') }}">Restock Items</a></p></div>
+<div class="panel"><h2>Recent Sales</h2><div class="scroll"><table>
+<tr><th>#</th><th>Date</th><th>Cashier</th><th class="num">Total</th><th>Status</th></tr>
+{% for s in recent %}<tr><td><a href="{{ url_for('sale_detail', sale_id=s.sale_id) }}">#{{ s.sale_id }}</a></td><td>{{ s.sale_datetime }}</td><td>{{ s.full_name.split(' (')[0] }}</td><td class="num">{{ s.total_amount|peso }}</td><td><span class="tag {{ 'ok' if s.status=='COMPLETED' else 'off' }}">{{ s.status }}</span></td></tr>{% endfor %}
+</table></div></div>{% endblock %}

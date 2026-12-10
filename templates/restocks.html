@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<h1>Restock</h1>
+<div class="panel"><h2>Record the stocks that have arrived.</h2><form method="post" class="form-grid">{{ csrf() }}
+<div><label>Product</label><select name="product_id">{% for p in products %}<option value="{{ p.product_id }}">{{ p.name }} (stock {{ p.quantity_in_stock }})</option>{% endfor %}</select></div>
+<div><label>Supplier</label><select name="supplier_id">{% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.name }}</option>{% endfor %}</select></div>
+<div><label>Quantity</label><input name="qty" type="number" min="1" required></div>
+<div><label>Notes</label><input name="notes"></div>
+<div style="align-self:end"><button class="btn gold">Save Restock</button></div></form></div>
+<div class="panel"><h2>History</h2><div class="scroll"><table><tr><th>Date</th><th>Product</th><th>Supplier</th><th class="num">Quantity</th><th>Received by</th><th>Notes</th></tr>
+{% for r in rows %}<tr><td>{{ r.received_at }}</td><td>{{ r.product }}</td><td>{{ r.supplier }}</td><td class="num">{{ r.quantity_received }}</td><td>{{ r.full_name.split(' (')[0] }}</td><td>{{ r.notes }}</td></tr>{% endfor %}</table></div></div>{% endblock %}

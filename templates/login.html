@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Login · BigBrew{% endblock %}
+{% block content %}<div class="panel login">
+<img src="{{ url_for('static', filename='logo.webp') }}" alt="BigBrew">
+<h2 style="text-align:center"> Welcome back!</h2>
+<form method="post">{{ csrf() }}
+<label for="u">Username</label><input id="u" name="username" required autofocus>
+<label for="p" style="margin-top:12px">Password</label><input id="p" name="password" type="password" required>
+<button class="btn gold" style="width:100%;margin-top:16px">Login</button></form></div>{% endblock %}

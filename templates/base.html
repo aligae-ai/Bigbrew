@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fil"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}BigBrew{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+{% if g.user %}
+<header class="nav"><div class="nav-in">
+ <a class="brand" href="{{ url_for('dashboard') }}"><img src="{{ url_for('static', filename='logo.webp') }}" alt="">BIGBREW</a>
+ {% set ep = request.endpoint %}
+ <a class="l {{ 'on' if ep=='dashboard' }}" href="{{ url_for('dashboard') }}">Dashboard</a>
+ <a class="l {{ 'on' if ep=='pos' }}" href="{{ url_for('pos') }}">New sales</a>
+ <a class="l {{ 'on' if ep in ('sales','sale_detail') }}" href="{{ url_for('sales') }}">Sales</a>
+ <a class="l {{ 'on' if ep and ep.startswith('product') }}" href="{{ url_for('products') }}">Inventory</a>
+ <a class="l {{ 'on' if ep=='restocks' }}" href="{{ url_for('restocks') }}">Restock</a>
+ <a class="l {{ 'on' if ep and ep.startswith('supplier') }}" href="{{ url_for('suppliers') }}">Suppliers</a>
+ {% if g.user.role=='admin' %}<a class="l {{ 'on' if ep=='users' }}" href="{{ url_for('users') }}">Users</a>{% endif %}
+ <span class="who">{{ g.user.full_name.split(' (')[0] }} ({{ g.user.role }})
+  <form class="inline" method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="btn sm line">Logout</button></form></span>
+</div></header>
+{% endif %}
+<main>
+{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main></body></html>
